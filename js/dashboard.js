@@ -1,109 +1,206 @@
 /**
- * Authenticated App Shell (Sidebar + Topbar) + Dashboard content.
- * Role-அடிப்படையிலான sidebar menu இங்கு render செய்யப்படுகிறது.
- * புள்ளிவிவர cards (stat-card) STEP 4/5-ல் சேர்க்கப்படும்.
+ * Admin மற்றும் Agent Dashboard content.
+ * Sidebar + Topbar shell App.renderShell()-ஆல் handle செய்யப்படுகிறது.
  */
 
 const Dashboard = {
-    menus: {
-        ADMIN: [
-            { icon: "🏠", label: "முகப்பு", href: "dashboard.html" },
-            { icon: "👨‍👩‍👧‍👦", label: "குடும்பங்கள்", href: "families.html" },
-            { icon: "👥", label: "குடும்ப உறுப்பினர்கள்", href: "families.html" },
-            { icon: "📊", label: "பதிவுகள்", href: "families.html" },
-            { icon: "👨‍💼", label: "முகவர்கள்", href: "agents.html" },
-            { icon: "📈", label: "அறிக்கைகள்", href: "reports.html" },
-            { icon: "⚙️", label: "அமைப்புகள்", href: "settings.html" }
-        ],
-        AGENT: [
-            { icon: "🏠", label: "முகப்பு", href: "dashboard.html" },
-            { icon: "➕", label: "புதிய குடும்பம் சேர்", href: "family-form.html" },
-            { icon: "📋", label: "என் பதிவுகள்", href: "families.html" }
-        ]
-    },
-
-    escapeHtml(str) {
-        const div = document.createElement("div");
-        div.textContent = str == null ? "" : String(str);
-        return div.innerHTML;
-    },
-
     init() {
         const user = Auth.requireAuth();
         if (!user) return;
-        this.renderShell(user);
+
+        const main = App.renderShell({
+            rootId: "dashboard-root",
+            mainId: "dashboardMain",
+            user,
+            pageTitle: "முகப்பு"
+        });
+        if (!main) return;
+
+        if (user.role === "ADMIN") {
+            this.loadAdminHome(user);
+        } else {
+            this.loadAgentHome(user);
+        }
     },
 
-    renderShell(user) {
-        const root = document.getElementById("dashboard-root");
-        if (!root) return;
+    statDefs: [
+        { key: "totalTempleHouses", icon: "🛕", label: "மொத்த கோவில் வீடுகள்" },
+        { key: "totalFamilies", icon: "👨‍👩‍👧‍👦", label: "மொத்த பதிவு செய்யப்பட்ட குடும்பங்கள்" },
+        { key: "totalMembers", icon: "👥", label: "மொத்த குடும்ப உறுப்பினர்கள்" },
+        { key: "todayFamilies", icon: "📅", label: "இன்று பதிவு செய்யப்பட்ட குடும்பங்கள்" },
+        { key: "weekFamilies", icon: "🗓️", label: "இந்த வார பதிவு செய்யப்பட்ட குடும்பங்கள்" },
+        { key: "monthFamilies", icon: "📆", label: "இந்த மாத பதிவு செய்யப்பட்ட குடும்பங்கள்" }
+    ],
 
-        const menuItems = this.menus[user.role] || [];
-        const roleLabel = user.role === "ADMIN" ? "நிர்வாகி" : "தரவு பதிவு முகவர்";
-        const currentPage = location.pathname.split("/").pop() || "dashboard.html";
-        const safeName = this.escapeHtml(user.name);
-
-        root.innerHTML = `
-            <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
-            <div class="app-shell">
-                <aside class="sidebar" id="sidebar">
-                    <div class="sidebar-brand">
-                        <div class="temple-icon">🛕</div>
-                        <div class="brand-text">
-                            <div class="brand-title">ஸ்ரீ பெரியகாண்டியம்மன் கோவில்</div>
-                            <div class="brand-subtitle">அவல்பூந்துறை, ஈரோடு.</div>
-                        </div>
-                    </div>
-                    <nav class="sidebar-nav">
-                        ${menuItems
-                            .map(
-                                (m) => `
-                            <a class="sidebar-nav-item${m.href === currentPage ? " active" : ""}" href="${m.href}">
-                                <span class="icon">${m.icon}</span><span>${m.label}</span>
-                            </a>`
-                            )
-                            .join("")}
-                    </nav>
-                    <div class="sidebar-footer">
-                        <div class="sidebar-nav-item" id="logoutBtn">
-                            <span class="icon">🚪</span><span>வெளியேறு</span>
-                        </div>
-                    </div>
-                </aside>
-                <div class="main-area">
-                    <header class="topbar">
-                        <div class="flex items-center gap-3">
-                            <button class="sidebar-toggle" id="sidebarToggle" aria-label="menu">☰</button>
-                            <div class="topbar-title">முகப்பு</div>
-                        </div>
-                        <div class="topbar-actions">
-                            <span class="badge badge-info">${roleLabel}</span>
-                            <span class="text-secondary">${safeName}</span>
-                        </div>
-                    </header>
-                    <main class="main-content" id="dashboardMain">
-                        <div class="card" style="max-width:520px;">
-                            <div class="card-header"><h3 class="card-title">வணக்கம், ${safeName} 🙏</h3></div>
-                            <p>நீங்கள் <strong>${roleLabel}</strong> ஆக வெற்றிகரமாக உள்நுழைந்துள்ளீர்கள்.</p>
-                            <p class="helper-text">Dashboard புள்ளிவிவரங்கள் மற்றும் முழு menu functionality STEP 4/5-ல் சேர்க்கப்படும்.</p>
-                        </div>
-                    </main>
-                </div>
+    async loadAdminHome(user) {
+        const main = document.getElementById("dashboardMain");
+        main.innerHTML = `
+            <div class="page-header"><h1>முகப்பு</h1></div>
+            <div class="flex items-center justify-center" style="padding: var(--space-10) 0;">
+                <div class="spinner spinner-lg"></div>
             </div>
         `;
 
-        document.getElementById("logoutBtn").addEventListener("click", () => Auth.logout());
+        try {
+            const result = await API.getDashboard();
+            if (!result.success) {
+                main.innerHTML = `<div class="empty-state"><div class="empty-icon">⚠️</div><p>புள்ளிவிவரங்களை ஏற்ற முடியவில்லை.</p></div>`;
+                return;
+            }
+            this.renderAdminStats(result.data);
+        } catch (err) {
+            main.innerHTML = `<div class="empty-state"><div class="empty-icon">⚠️</div><p>பிழை ஏற்பட்டது. மீண்டும் முயற்சிக்கவும்.</p></div>`;
+        }
+    },
 
-        const sidebar = document.getElementById("sidebar");
-        const backdrop = document.getElementById("sidebarBackdrop");
-        const toggleBtn = document.getElementById("sidebarToggle");
-        toggleBtn.addEventListener("click", () => {
-            sidebar.classList.toggle("open");
-            backdrop.classList.toggle("open");
-        });
-        backdrop.addEventListener("click", () => {
-            sidebar.classList.remove("open");
-            backdrop.classList.remove("open");
+    renderAdminStats(data) {
+        const main = document.getElementById("dashboardMain");
+        const statsHtml = this.statDefs
+            .map(
+                (s) => `
+            <div class="stat-card">
+                <div class="stat-icon">${s.icon}</div>
+                <div class="stat-value">${App.escapeHtml(data[s.key])}</div>
+                <div class="stat-label">${s.label}</div>
+            </div>`
+            )
+            .join("");
+
+        const agentRows = (data.agentStats || [])
+            .map(
+                (a) => `
+            <tr>
+                <td>${App.escapeHtml(a.agentName)}</td>
+                <td>${App.escapeHtml(a.count)}</td>
+            </tr>`
+            )
+            .join("");
+
+        main.innerHTML = `
+            <div class="page-header"><h1>முகப்பு</h1></div>
+            <div class="stats-grid">${statsHtml}</div>
+            <div class="card">
+                <div class="card-header"><h3 class="card-title">முகவர் வாரியான பதிவு எண்ணிக்கை</h3></div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr><th>முகவர் பெயர்</th><th>பதிவு செய்த குடும்பங்கள்</th></tr>
+                        </thead>
+                        <tbody>${agentRows || '<tr><td colspan="2" class="text-center text-secondary">தரவு இல்லை</td></tr>'}</tbody>
+                    </table>
+                </div>
+            </div>
+        `;
+    },
+
+    agentStatDefs: [
+        { key: "myTotalFamilies", icon: "👨‍👩‍👧‍👦", label: "மொத்த பதிவு செய்யப்பட்ட குடும்பங்கள்" },
+        { key: "myTotalMembers", icon: "👥", label: "மொத்த குடும்ப உறுப்பினர்கள்" },
+        { key: "myTodayFamilies", icon: "📅", label: "இன்று பதிவு செய்யப்பட்ட குடும்பங்கள்" },
+        { key: "myWeekFamilies", icon: "🗓️", label: "இந்த வார பதிவு செய்யப்பட்ட குடும்பங்கள்" },
+        { key: "myMonthFamilies", icon: "📆", label: "இந்த மாத பதிவு செய்யப்பட்ட குடும்பங்கள்" }
+    ],
+
+    async loadAgentHome(user) {
+        const main = document.getElementById("dashboardMain");
+        main.innerHTML = `
+            <div class="page-header">
+                <h1>முகப்பு</h1>
+                <a href="family-form.html" class="btn btn-primary">➕ புதிய குடும்பத்தை பதிவு செய்தல்</a>
+            </div>
+            <div class="flex items-center justify-center" style="padding: var(--space-10) 0;">
+                <div class="spinner spinner-lg"></div>
+            </div>
+        `;
+
+        try {
+            const result = await API.getAgentDashboard(user.agentId);
+            if (!result.success) {
+                main.innerHTML = `<div class="empty-state"><div class="empty-icon">⚠️</div><p>புள்ளிவிவரங்களை ஏற்ற முடியவில்லை.</p></div>`;
+                return;
+            }
+            this.renderAgentStats(user, result.data);
+        } catch (err) {
+            main.innerHTML = `<div class="empty-state"><div class="empty-icon">⚠️</div><p>பிழை ஏற்பட்டது. மீண்டும் முயற்சிக்கவும்.</p></div>`;
+        }
+    },
+
+    renderAgentStats(user, data) {
+        const main = document.getElementById("dashboardMain");
+        const statsHtml = this.agentStatDefs
+            .map(
+                (s) => `
+            <div class="stat-card">
+                <div class="stat-icon">${s.icon}</div>
+                <div class="stat-value">${App.escapeHtml(data[s.key])}</div>
+                <div class="stat-label">${s.label}</div>
+            </div>`
+            )
+            .join("");
+
+        const recentFamilies = data.recentFamilies || [];
+        const recentRows = recentFamilies
+            .map(
+                (f) => `
+            <tr>
+                <td>${App.escapeHtml(f.familyId)}</td>
+                <td>${App.escapeHtml(f.headName)}</td>
+                <td>${App.escapeHtml(f.templeHouse)}</td>
+                <td>${App.escapeHtml(f.membersCount)}</td>
+                <td>${App.escapeHtml(f.date)}</td>
+                <td>
+                    <a class="btn btn-sm btn-secondary" href="family-details.html?id=${encodeURIComponent(f.familyId)}">காண்க</a>
+                    <a class="btn btn-sm btn-ghost" href="family-form.html?id=${encodeURIComponent(f.familyId)}&mode=edit">திருத்து</a>
+                </td>
+            </tr>`
+            )
+            .join("");
+
+        main.innerHTML = `
+            <div class="page-header">
+                <h1>முகப்பு</h1>
+                <a href="family-form.html" class="btn btn-primary">➕ புதிய குடும்பத்தை பதிவு செய்தல்</a>
+            </div>
+            <div class="stats-grid">${statsHtml}</div>
+
+            <div class="search-bar">
+                <input type="search" id="agentSearchInput" placeholder="குடும்பத் தலைவர் பெயர் / Family ID / கைபேசி எண் தேடவும்">
+                <button class="btn btn-secondary" id="agentSearchBtn">🔍 தேடு</button>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">சமீபத்திய பதிவுகள்</h3>
+                    <a href="families.html" class="btn btn-ghost btn-sm">அனைத்தையும் காண்க →</a>
+                </div>
+                ${
+                    recentFamilies.length
+                        ? `<div class="table-wrap">
+                            <table>
+                                <thead>
+                                    <tr><th>Family ID</th><th>குடும்பத் தலைவர்</th><th>கோவில் வீடு</th><th>உறுப்பினர்கள்</th><th>தேதி</th><th></th></tr>
+                                </thead>
+                                <tbody>${recentRows}</tbody>
+                            </table>
+                        </div>`
+                        : `<div class="empty-state">
+                            <div class="empty-icon">📋</div>
+                            <p>இன்னும் நீங்கள் எந்த குடும்பமும் பதிவு செய்யவில்லை.</p>
+                            <a href="family-form.html" class="btn btn-primary">➕ முதல் குடும்பத்தை பதிவு செய்யவும்</a>
+                        </div>`
+                }
+            </div>
+        `;
+
+        const searchInput = document.getElementById("agentSearchInput");
+        const searchBtn = document.getElementById("agentSearchBtn");
+        const runSearch = () => {
+            const q = searchInput.value.trim();
+            window.location.href = q ? `families.html?q=${encodeURIComponent(q)}` : "families.html";
+        };
+        searchBtn.addEventListener("click", runSearch);
+        searchInput.addEventListener("keydown", (e) => {
+            if (e.key === "Enter") runSearch();
         });
     }
 };
