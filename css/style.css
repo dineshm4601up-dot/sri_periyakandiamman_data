@@ -1,0 +1,162 @@
+/**
+ * ஸ்ரீ பெரியகாண்டியம்மன் கோவில் — Page-Level Layout Styles
+ * mac-ui.css-ல் உள்ள design system-ஐ பயன்படுத்தி ஒவ்வொரு page-க்குமான
+ * layout scaffolding இங்கு வரையறுக்கப்படுகிறது. (Login, Dashboard, Forms
+ * முதலியன STEP 3 முதல் இதை பயன்படுத்தும்)
+ */
+
+/* ============================================================
+   TEMPLE HEADER (Login page மற்றும் முக்கிய pages-ல் பயன்படும்)
+   ============================================================ */
+.temple-header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: var(--space-1);
+    margin-bottom: var(--space-6);
+}
+
+.temple-header .temple-emblem {
+    width: 64px;
+    height: 64px;
+    border-radius: var(--radius-full);
+    background: var(--color-primary-light);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 32px;
+    margin-bottom: var(--space-3);
+    box-shadow: var(--shadow-sm);
+}
+
+.temple-header .temple-name {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--color-text);
+}
+
+.temple-header .temple-location {
+    font-size: 13px;
+    color: var(--color-text-secondary);
+}
+
+/* ============================================================
+   CENTERED SCREEN (Login, Loading, Error pages)
+   ============================================================ */
+.center-screen {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-5);
+    background: linear-gradient(180deg, var(--color-bg) 0%, #efe6da 100%);
+}
+
+.auth-card {
+    width: 100%;
+    max-width: 400px;
+    background: var(--color-bg-elevated);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lg);
+    border: 1px solid var(--color-border);
+    padding: var(--space-8) var(--space-6);
+}
+
+.role-toggle {
+    display: flex;
+    background: var(--color-bg);
+    border-radius: var(--radius-sm);
+    padding: 4px;
+    gap: 4px;
+    margin-bottom: var(--space-5);
+}
+
+.role-toggle-option {
+    flex: 1;
+    text-align: center;
+    padding: 9px var(--space-3);
+    border-radius: 7px;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--color-text-secondary);
+    cursor: pointer;
+    transition: background var(--transition-fast), color var(--transition-fast), box-shadow var(--transition-fast);
+    user-select: none;
+}
+
+.role-toggle-option.active {
+    background: var(--color-bg-elevated);
+    color: var(--color-primary);
+    box-shadow: var(--shadow-sm);
+}
+
+/* ============================================================
+   DASHBOARD
+   ============================================================ */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: var(--space-4);
+    margin-bottom: var(--space-6);
+}
+
+.page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-bottom: var(--space-6);
+}
+
+.page-header h1 { margin: 0; }
+
+.section-block { margin-bottom: var(--space-8); }
+
+/* ============================================================
+   SEARCH / FILTER BAR
+   ============================================================ */
+.search-bar {
+    display: flex;
+    gap: var(--space-3);
+    margin-bottom: var(--space-5);
+    flex-wrap: wrap;
+}
+
+.search-bar input[type="search"] { max-width: 320px; }
+
+/* ============================================================
+   FAMILY MEMBER CARD (Dynamic member list in family form)
+   ============================================================ */
+.member-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: var(--space-4);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-bg-elevated);
+    margin-bottom: var(--space-3);
+}
+
+.member-card .member-info { display: flex; flex-direction: column; gap: 2px; }
+.member-card .member-name { font-weight: 600; font-size: 14.5px; }
+.member-card .member-meta { font-size: 12.5px; color: var(--color-text-secondary); }
+.member-card .member-actions { display: flex; gap: var(--space-2); }
+
+/* ============================================================
+   EMPTY STATE
+   ============================================================ */
+.empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: var(--space-10) var(--space-5);
+    color: var(--color-text-tertiary);
+}
+
+.empty-state .empty-icon { font-size: 40px; margin-bottom: var(--space-3); }

@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>அறிக்கைகள் - ஸ்ரீ பெரியகாண்டியம்மன் கோவில்</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/mac-ui.css">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- அறிக்கைகள் (Admin மட்டும்): பிற்பாடு STEP-களில் நிரப்பப்படும் -->
+    <div id="reports-root"></div>
+
+    <script src="config/config.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/dashboard.js"></script>
+    <script src="js/app.js"></script>
+    <script>
+        Auth.requireAuth(["ADMIN"]);
+    </script>
+</body>
+</html>

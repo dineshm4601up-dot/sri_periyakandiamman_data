@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>உள்நுழைவு - ஸ்ரீ பெரியகாண்டியம்மன் கோவில்</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/mac-ui.css">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div id="login-root" class="center-screen">
+        <div class="auth-card">
+            <div class="temple-header">
+                <div class="temple-emblem">🛕</div>
+                <div class="temple-name">ஸ்ரீ பெரியகாண்டியம்மன் கோவில்</div>
+                <div class="temple-location">அவல்பூந்துறை, ஈரோடு.</div>
+            </div>
+
+            <div class="role-toggle" id="roleToggle">
+                <div class="role-toggle-option active" data-role="ADMIN">நிர்வாகி</div>
+                <div class="role-toggle-option" data-role="AGENT">தரவு பதிவு முகவர்</div>
+            </div>
+
+            <form id="loginForm" novalidate>
+                <div class="form-group">
+                    <label for="username">பயனர்பெயர்<span class="required">*</span></label>
+                    <input type="text" id="username" autocomplete="username" required>
+                </div>
+                <div class="form-group">
+                    <label for="password">கடவுச்சொல்<span class="required">*</span></label>
+                    <input type="password" id="password" autocomplete="current-password" required>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block" id="loginBtn">
+                    <span id="loginBtnText">உள்நுழைக</span>
+                </button>
+                <p class="helper-text text-center" id="demoHint" style="margin-top: var(--space-4); display: none;"></p>
+            </form>
+        </div>
+    </div>
+
+    <script src="config/config.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/app.js"></script>
+    <script>
+        // ஏற்கனவே login செய்திருந்தால் நேரடியாக dashboard-க்கு அனுப்பு
+        if (Auth.getCurrentUser()) {
+            window.location.href = "dashboard.html";
+        }
+
+        // Backend இன்னும் இணைக்கப்படாத நிலையில் (STEP 8/9-க்கு முன்) DEMO hint காட்டு
+        if (!CONFIG.API_URL) {
+            const hint = document.getElementById("demoHint");
+            hint.textContent = "சோதனைக்கு: admin/admin123 (நிர்வாகி) அல்லது agent1/agent123 (முகவர்)";
+            hint.style.display = "block";
+        }
+
+        let selectedRole = "ADMIN";
+        const roleToggle = document.getElementById("roleToggle");
+        roleToggle.querySelectorAll(".role-toggle-option").forEach((opt) => {
+            opt.addEventListener("click", () => {
+                roleToggle.querySelectorAll(".role-toggle-option").forEach((o) => o.classList.remove("active"));
+                opt.classList.add("active");
+                selectedRole = opt.dataset.role;
+            });
+        });
+
+        const form = document.getElementById("loginForm");
+        const loginBtn = document.getElementById("loginBtn");
+        const loginBtnText = document.getElementById("loginBtnText");
+
+        form.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const username = document.getElementById("username").value.trim();
+            const password = document.getElementById("password").value;
+
+            if (!username || !password) {
+                App.showToast("பயனர்பெயர் மற்றும் கடவுச்சொல்லை நிரப்பவும்", "danger");
+                return;
+            }
+
+            loginBtn.disabled = true;
+            loginBtnText.innerHTML = '<span class="spinner"></span>';
+
+            try {
+                const result = await Auth.login(selectedRole, username, password);
+                if (result.success) {
+                    App.showToast(`வணக்கம், ${result.user.name}`, "success");
+                    setTimeout(() => (window.location.href = "dashboard.html"), 500);
+                } else {
+                    App.showToast(result.message || "உள்நுழைவு தோல்வியடைந்தது", "danger");
+                    loginBtn.disabled = false;
+                    loginBtnText.textContent = "உள்நுழைக";
+                }
+            } catch (err) {
+                App.showToast("பிழை ஏற்பட்டது. மீண்டும் முயற்சிக்கவும்", "danger");
+                loginBtn.disabled = false;
+                loginBtnText.textContent = "உள்நுழைக";
+            }
+        });
+    </script>
+</body>
+</html>
